@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27><polygon points=%2750,12 90,88 10,88%27 fill=%27%237c3aed%27/></svg>">
+<meta property="og:title" content="setup — nostr-client">
+<meta property="og:description" content="The standard hardened pool — verified events, local cache, saved relays — as one import.">
+<meta property="og:url" content="https://nostr-client.github.io/setup/">
+<meta property="og:image" content="https://nostr-client.github.io/setup/og.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nostr-client">
+<meta name="twitter:card" content="summary_large_image">
+<title>setup — one-line hardened pool</title>
+<link rel="stylesheet" href="https://nostr-client.github.io/theme/theme.css">
+<link rel="modulepreload" href="https://nostr-client.github.io/pool/pool.js">
+<link rel="modulepreload" href="https://nostr-client.github.io/verify/verify.js">
+<link rel="modulepreload" href="https://nostr-client.github.io/cache/cache.js">
+<link rel="modulepreload" href="https://nostr-client.github.io/relay-manager/relay-manager.js">
+<style>
+  body { max-width: 42rem; margin: 2.5rem auto; padding: 0 1.2rem 4rem; }
+  h1 { font-size: 1.4rem; } h1 a { text-decoration: none; }
+  section { margin: 1.6rem 0; }
+  pre { background: var(--nc-inset); border: 1px solid var(--nc-line);
+    border-radius: var(--nc-radius-sm); padding: .7rem .9rem; overflow-x: auto;
+    font-size: .82rem; }
+  .stack { display: grid; gap: .5rem; margin: 1rem 0; }
+  .stack div { padding: .55rem .8rem; background: var(--nc-surface);
+    border: 1px solid var(--nc-line); border-radius: var(--nc-radius-sm);
+    font-size: .9rem; }
+  .stack b { color: var(--nc-accent); }
+  #relays { font-size: .85rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1><a href="https://github.com/nostr-client/setup">nostr-client / setup</a></h1>
+</header>
+
+<section>
+  <p class="nc-muted">The standard hardened pool as <strong>one import</strong> —
+  the block every composed page used to hand-roll:</p>
+<pre>&lt;script type="module"&gt;
+  await import('https://nostr-client.github.io/setup/setup.js')
+  // …then import components as usual — defaultPool() is now
+  // verified + cached + on the user's saved relays
+&lt;/script&gt;</pre>
+  <div class="stack">
+    <div><b>verify</b> — forged events from malicious relays are dropped</div>
+    <div><b>cache</b> — only verified events stored; reads paint instantly from IndexedDB</div>
+    <div><b>relay-manager</b> — saved relay choices apply before anything subscribes</div>
+  </div>
+  <p class="nc-muted" id="relays">relays: …</p>
+</section>
+
+<section>
+  <p class="nc-muted">This page did exactly that, then loaded a feed —
+  <strong>reload it</strong>: names and avatars come back instantly from the
+  cache while relays refresh in the background.</p>
+  <nostr-feed limit="10"></nostr-feed>
+</section>
+
+<script type="module">
+  const { pool } = await import('./setup.js')
+  await import('https://nostr-client.github.io/feed/feed.js')
+  document.getElementById('relays').textContent = 'relays: ' + pool.urls.join(', ')
+</script>
+</body>
+</html>
